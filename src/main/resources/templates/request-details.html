@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head}"></head>
+<body>
+<header th:replace="~{fragments/navbar}"></header>
+<main id="main-content" class="container">
+    <article class="card">
+        <h1 th:text="${requestDetails.name}">Название</h1>
+        <dl>
+            <dt>Номер заявки</dt>
+            <dd th:text="${requestDetails.id}">Номер заявки</dd>
+
+            <dt>Автор</dt>
+            <dd th:text="${requestDetails.author}">Автор</dd>
+
+            <dt>Отдел</dt>
+            <dd th:text="${requestDetails.departament}">Отдел</dd>
+
+            <dt>Описание</dt>
+            <dd th:text="${requestDetails.description}">Описание</dd>
+
+            <dt>Категория</dt>
+            <dd th:text="${requestDetails.category}">Категория</dd>
+
+            <dt>Бюджет</dt>
+            <dd>
+                <span th:text="${#numbers.formatDecimal(
+                    requestDetails.budget, 1, 2
+                )}">0,00</span> ₽
+            </dd>
+
+            <dt>Статус</dt>
+            <dd th:text="${requestDetails.status}">Статус</dd>
+        </dl>
+    </article>
+    <a th:href="@{/requests}">Вернуться к списку</a>
+</main>
+<footer th:replace="~{fragments/footer}"></footer>
+</body>
+</html>
