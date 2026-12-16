@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import auto.park.models.enums.RequestStatus;
 import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.UUID;
@@ -43,22 +45,25 @@ public class DefaultParkService implements ParkService {
 
     @Override
     @Transactional
-    public void addRequest(AddRequestDto source){
+    public TripRequest addRequest(AddRequestDto source){
 
         TripRequest request = new TripRequest();
         fillRequest(request, source);
         request.setStatus(RequestStatus.PENDING);
         tripRequestRepository.save(request);
 
+        return tripRequestRepository.save(request);
     }
 
 
     @Override
     @Transactional
-    public void updateRequest(UUID id, AddRequestDto source) {
+    public TripRequest updateRequest(UUID id, AddRequestDto source) {
 
         TripRequest request = parkDetails(id);
         fillRequest(request, source);
+
+        return request;
     }
 
     @Override
@@ -80,5 +85,11 @@ public class DefaultParkService implements ParkService {
         request.setDescription(source.getDescription().trim());
         request.setCategory(source.getCategory().trim());
         request.setBudget(source.getBudget());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<TripRequest> getPage(Pageable pageable){
+        return tripRequestRepository.findAll(pageable);
     }
 }
