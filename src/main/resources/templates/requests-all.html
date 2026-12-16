@@ -5,6 +5,15 @@
 <header th:replace="~{fragments/navbar}"></header>
 <main id="main-content" class="container">
     <h1>Заявки</h1>
+
+    <a th:href="@{/requests/add}">
+        Создать заявку
+    </a>
+
+    <p th:if="${successMessage}"
+       th:text="${successMessage}">
+    </p>
+
     <p>Каталог заявок корпоративного транспорта.</p>
 
     <div class="grid" th:if="${!#lists.isEmpty(requestsInfos)}">
@@ -14,10 +23,25 @@
                 <strong>Автор:</strong>
                 <span th:text="${park.author}">Автор</span>
             </p>
+
             <p th:text="${park.description}">Описание</p>
+
             <a th:href="@{/requests/{requestName}(requestName=${park.name})}">
                 Подробнее
             </a>
+
+            <a th:href="@{/requests/{requestName}/edit(requestName=${park.name})}">
+                Редактировать
+            </a>
+
+            <form th:action="@{/requests/{requestName}/delete(requestName=${park.name})}"
+                  method="post">
+
+                <button type="submit">
+                    Удалить
+                </button>
+
+            </form>
         </article>
     </div>
 
