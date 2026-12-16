@@ -1,22 +1,23 @@
 package auto.park.services;
 
 import auto.park.dto.AddRequestDto;
-import auto.park.model.Park;
+import auto.park.models.entities.TripRequest;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface ParkService {
 
-    List<Park> getAllPark();
+    List<TripRequest> getAllPark();
 
-    int CampusCount();
+    long requestCount();
 
-    Park ParkDetails(String requestName);
+    TripRequest parkDetails(UUID id);
 
     void addRequest(AddRequestDto source);
 
-    void updateRequest(String requestName, AddRequestDto source);
+    void updateRequest(UUID id, AddRequestDto source);
 
-    void removeRequest(String requestName);
+    void removeRequest(UUID id);
 
 }

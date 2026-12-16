@@ -18,23 +18,16 @@
               th:errors="*{name}">Ошибка названия</span>
     </label>
 
-    <label for="id">Номер заявки
-        <input id="id" type="number" min="0.01" step="0.01"
-               th:field="*{id}">
-        <span th:if="${#fields.hasErrors('id')}"
-              th:errors="*{id}">Ошибка номера заявки</span>
-    </label>
-
     <label for="author">Автор
         <input id="author" type="text" th:field="*{author}" maxlength="100">
         <span th:if="${#fields.hasErrors('author')}"
               th:errors="*{author}">Ошибка автора</span>
     </label>
 
-    <label for="departament">Отдел
-        <input id="departament" type="text" th:field="*{departament}" maxlength="100">
-        <span th:if="${#fields.hasErrors('departament')}"
-              th:errors="*{departament}">Ошибка отдела</span>
+    <label for="department">Отдел
+        <input id="department" type="text" th:field="*{department}" maxlength="100">
+        <span th:if="${#fields.hasErrors('department')}"
+              th:errors="*{department}">Ошибка отдела</span>
     </label>
 
     <label for="description">Описание
@@ -44,7 +37,7 @@
               th:errors="*{description}">Ошибка описания</span>
     </label>
 
-    label for="category">Категория
+    <label for="category">Категория
     <input id="category" type="text" th:field="*{category}" maxlength="100">
     <span th:if="${#fields.hasErrors('category')}"
           th:errors="*{category}">Ошибка категории</span>
@@ -55,12 +48,6 @@
                th:field="*{budget}">
         <span th:if="${#fields.hasErrors('budget')}"
               th:errors="*{budget}">Ошибка бюджета</span>
-    </label>
-
-    label for="status">Статус
-    <input id="status" type="text" th:field="*{status}" maxlength="100">
-    <span th:if="${#fields.hasErrors('status')}"
-          th:errors="*{status}">Ошибка статуса</span>
     </label>
 
     <button type="submit" th:text="${submitLabel}">Сохранить</button>

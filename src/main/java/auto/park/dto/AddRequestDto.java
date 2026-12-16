@@ -16,7 +16,7 @@ public class AddRequestDto {
 
     @NotBlank(message = "Введите отдел")
     @Size(max = 50, message = "Не более 50 символов")
-    private String departament;
+    private String department;
 
     @NotBlank(message = "Введите описание")
     @Size(min = 3, max = 100, message = "Описание должно содержать от 3 до 100 символов")
@@ -53,8 +53,8 @@ public class AddRequestDto {
         return category;
     }
 
-    public String getDepartament() {
-        return departament;
+    public String getDepartment() {
+        return department;
     }
 
 
@@ -67,8 +67,8 @@ public class AddRequestDto {
         this.author = author;
     }
 
-    public void setDepartament(String departament) {
-        this.departament = departament;
+    public void setDepartment(String department) {
+        this.department = department;
     }
 
     public void setDescription(String description) {

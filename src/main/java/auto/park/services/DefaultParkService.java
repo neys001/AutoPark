@@ -1,73 +1,84 @@
 package auto.park.services;
 
 
-import auto.park.catalog.InMemoryParkCatalog;
-import auto.park.catalog.ParkCatalog;
+import auto.park.repositories.TripRequestRepository;
 import auto.park.dto.AddRequestDto;
-import auto.park.model.Park;
+import auto.park.models.entities.TripRequest;
 import auto.park.services.exceptions.RequestNotFoundException;
-import org.apache.coyote.Request;
 import org.springframework.stereotype.Service;
+import auto.park.models.enums.RequestStatus;
+import org.springframework.data.domain.Sort;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class DefaultParkService implements ParkService {
 
-    private final ParkCatalog parkCatalog;
+    private final TripRequestRepository tripRequestRepository;
 
-    public DefaultParkService(ParkCatalog parkCatalog){
-        this.parkCatalog = parkCatalog;
+    public DefaultParkService(TripRequestRepository tripRequestRepository){
+        this.tripRequestRepository = tripRequestRepository;
 
     }
 
     @Override
-    public List<Park> getAllPark(){
+    public List<TripRequest> getAllPark(){
 
-        return parkCatalog.findAll().stream().sorted(Comparator.comparing(Park::id)).toList();
+        return tripRequestRepository.findAll(
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
     }
 
     @Override
-    public int CampusCount(){
-        return parkCatalog.findAll().size();
+    public long requestCount(){
+        return tripRequestRepository.count();
     }
 
     @Override
-    public Park ParkDetails(String requestName) {
-        return parkCatalog.findAll().stream()
-                .filter(park -> park.name().equals(requestName))
-                .findFirst()
-                .orElseThrow(() -> new RequestNotFoundException(requestName));
+    public TripRequest parkDetails(UUID id) {
+        return tripRequestRepository.findById(id).orElseThrow(() -> new RequestNotFoundException(id));
     }
 
     @Override
+    @Transactional
     public void addRequest(AddRequestDto source){
-        String normalizedName = source.getName().trim();
-        if (parkCatalog.existsByName(normalizedName)){
-            throw new IllegalArgumentException("Завка с таким названием уже существует");
-        }
 
-        parkCatalog.add(new Park(
-                parkCatalog.nextId(),
-                normalizedName,
-                source.getAuthor().trim(),
-                source.getDepartament().trim(),
-                source.getDescription().trim(),
-                source.getCategory().trim(),
-                source.getBudget(),
-                "В ожидании"
-        ));
+        TripRequest request = new TripRequest();
+        fillRequest(request, source);
+        request.setStatus(RequestStatus.PENDING);
+        tripRequestRepository.save(request);
+
     }
 
 
     @Override
-    public void updateRequest(String requestName, AddRequestDto source) {
-        throw new UnsupportedOperationException("Редактирование пока не реализовано");
+    @Transactional
+    public void updateRequest(UUID id, AddRequestDto source) {
+
+        TripRequest request = parkDetails(id);
+        fillRequest(request, source);
     }
 
     @Override
-    public void removeRequest(String requestName) {
-        throw new UnsupportedOperationException("Удаление пока не реализовано");
+    @Transactional
+    public void removeRequest(UUID id) {
+
+        TripRequest request = parkDetails(id);
+
+        tripRequestRepository.delete(request);
+    }
+
+    private void fillRequest(
+            TripRequest request,
+            AddRequestDto source
+    ) {
+        request.setName(source.getName().trim());
+        request.setAuthor(source.getAuthor().trim());
+        request.setDepartment(source.getDepartment().trim());
+        request.setDescription(source.getDescription().trim());
+        request.setCategory(source.getCategory().trim());
+        request.setBudget(source.getBudget());
     }
 }

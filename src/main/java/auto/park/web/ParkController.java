@@ -1,15 +1,15 @@
 package auto.park.web;
 
 import auto.park.dto.AddRequestDto;
-import auto.park.model.Park;
 import auto.park.services.ParkService;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import auto.park.models.entities.TripRequest;
+import java.util.UUID;
 
 @Controller
 @RequestMapping("/requests")
@@ -30,13 +30,13 @@ public class ParkController {
     }
 
     @GetMapping("/{requestName}")
-    public String requestDetails(@PathVariable String requestName, Model model){
-        model.addAttribute("requestDetails", parkService.ParkDetails(requestName));
+    public String requestDetails(@PathVariable UUID id, Model model){
+        model.addAttribute("requestDetails", parkService.parkDetails(id));
         return "request-details";
     }
 
 
-    @ModelAttribute("RequestModel")
+    @ModelAttribute("requestModel")
     public AddRequestDto requestForm() {
         return new AddRequestDto();
     }
@@ -80,34 +80,35 @@ public class ParkController {
         return "redirect:/requests";
     }
 
-    @GetMapping("/{requestName}/edit")
+    @GetMapping("/{id}/edit")
     public String editRequestForm(
-            @PathVariable String requestName,
+            @PathVariable UUID id,
             Model model
     ) {
-        Park request =
-                parkService.ParkDetails(requestName);
+        TripRequest request =
+                parkService.parkDetails(id);
 
         AddRequestDto form = new AddRequestDto();
 
-        form.setName(request.name());
-        form.setAuthor(request.author());
-        form.setDepartament(request.departament());
-        form.setDescription(request.description());
-        form.setCategory(request.category());
-        form.setBudget(request.budget());
+        form.setName(request.getName());
+        form.setAuthor(request.getAuthor());
+        form.setDepartment(request.getDepartment());
+        form.setDescription(request.getDescription());
+        form.setCategory(request.getCategory());
+        form.setBudget(request.getBudget());
 
-        model.addAttribute("companyModel", form);
+        model.addAttribute("requestModel", form);
         model.addAttribute("editing", true);
-        model.addAttribute("originalName", requestName);
-        model.addAttribute("formHeading", "Изменение компании");
+        model.addAttribute("originalId", id);
+        model.addAttribute("formHeading", "Изменение заявки");
         model.addAttribute("submitLabel", "Сохранить изменения");
+
         return "request-add";
     }
 
     @PostMapping("/{requestName}")
     public String updateRequest(
-            @PathVariable String requestName,
+            @PathVariable UUID id,
             @Valid @ModelAttribute("requestModel")
             AddRequestDto form,
             BindingResult bindingResult,
@@ -115,24 +116,24 @@ public class ParkController {
     ) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("editing", true);
-            model.addAttribute("originalName", requestName);
+            model.addAttribute("originalName", id);
             model.addAttribute("formHeading", "Изменение заявки");
             model.addAttribute("submitLabel", "Сохранить изменения");
 
             return "request-add";
         }
 
-        parkService.updateRequest(requestName, form);
+        parkService.updateRequest(id, form);
 
         return "redirect:/requests";
     }
 
     @PostMapping("/{requestName}/delete")
     public String deleteRequest(
-            @PathVariable String requestName,
+            @PathVariable UUID id,
             RedirectAttributes redirectAttributes
     ) {
-        parkService.removeRequest(requestName);
+        parkService.removeRequest(id);
 
         redirectAttributes.addFlashAttribute(
                 "successMessage",
